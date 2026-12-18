@@ -319,7 +319,7 @@ REFRESH_SECRET=<generate-a-different-random-64-byte-hex>
 ADMIN_USERNAME=sami
 ADMIN_PASSWORD=your_secure_password
 CLIENT_URL=http://localhost:5173
-PORT=5000
+PORT=5001
 ```
 
 > 💡 **Tip**: Generate secure JWT secrets with:
@@ -336,7 +336,7 @@ npm run seed
 Start the backend server:
 ```bash
 npm run dev
-# API running at http://localhost:5000
+# API running at http://localhost:5001
 ```
 
 ### Step 3 — Set Up the Frontend
@@ -344,6 +344,7 @@ Open a new terminal window:
 ```bash
 cd frontend
 npm install
+cp .env.example .env
 ```
 
 Start the frontend development server:
