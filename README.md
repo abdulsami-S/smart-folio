@@ -21,7 +21,7 @@
 <table>
   <tr>
     <td align="center"><b>🚶 Walking Character Preloader</b></td>
-    <td align="center"><b>🌌 About Section</b></td>
+    <td align="center"><b>🌌 Antigravity Hero</b></td>
   </tr>
   <tr>
     <td><img src="assets/screenshots/Loading_page.png" width="480" alt="Walking Character Preloader"/></td>
@@ -110,7 +110,8 @@ Think of this as a **digital business card on steroids**:
 | ✅ **Input Validation** | All POST/PUT endpoints validated with `express-validator` (type, length, format checks). |
 | 🪖 **HTTP Security Headers** | `Helmet.js` sets 11+ security headers (HSTS, X-Frame-Options, CSP, etc.). |
 | 📋 **Request Logging** | HTTP request logging in development via `morgan`. |
-| 🗄️ **MongoDB Database** | Fast, flexible NoSQL schema using `Mongoose` ORM. |
+| 📁 **File Uploads** | Image & document (PDF/DOC/DOCX) uploads up to 15MB via `multer`, served statically at `/uploads`. |
+| 🗄️ **MongoDB Database** | Fast, flexible NoSQL schema using `Mongoose` ORM (with automatic `mongodb-memory-server` fallback in dev when `MONGO_URI` is unconfigured). |
 
 ---
 
@@ -166,7 +167,8 @@ flowchart TD
 | **Styling** | Tailwind CSS v3 + CSS Custom Properties | Utility-first with CSS variables for theme system |
 | **Animations** | GSAP 3 + ScrollTrigger + CSS Keyframes | Industry-standard scroll, entrance & antigravity float animations |
 | **Particle Effects** | Canvas 2D API | High-performance cursor-following antigravity particle trail system |
-| **3D / WebGL** | Three.js | Available as a dependency for advanced visual effects |
+| **3D / WebGL** | Three.js | Global 3D instanced wave particle constellation (`ThreeBackground`) |
+| **File Uploads** | Multer | Image and resume (PDF/DOC/DOCX) upload handling |
 | **Smooth Scroll** | `@studio-freight/lenis` | Buttery smooth, lightweight scroll hijacking |
 | **Drag & Drop** | `@dnd-kit/core` + `@dnd-kit/sortable` | Accessible, performant drag-and-drop reordering for admin CMS |
 | **Icons** | Lucide React + Devicons | Consistent icon library + colored tech stack icons |
@@ -186,11 +188,11 @@ flowchart TD
 ## 📂 Project Structure
 
 ```
-MY_PORTFOLIO/
+smart-folio/
 │
 ├── 📁 backend/
 │   ├── 📁 config/
-│   │   ├── db.js               ← MongoDB connection setup
+│   │   ├── db.js               ← MongoDB connection setup (Atlas + dev in-memory fallback)
 │   │   └── jwt.js              ← JWT token configuration & helpers
 │   ├── 📁 controllers/
 │   │   ├── auth.controller.js  ← Login, refresh, logout, session check
@@ -214,14 +216,17 @@ MY_PORTFOLIO/
 │   │   ├── portfolio.routes.js ← /api/portfolio
 │   │   ├── projects.routes.js  ← /api/projects/*
 │   │   ├── skills.routes.js    ← /api/skills/*
-│   │   └── timeline.routes.js  ← /api/timeline/*
+│   │   ├── timeline.routes.js  ← /api/timeline/*
+│   │   └── upload.routes.js    ← /api/upload (Multer file & image uploads)
 │   ├── 📁 scripts/
 │   │   └── seed.js             ← Populates DB with initial admin & demo data
+│   ├── 📁 uploads/             ← Uploaded images & resumes (served at /uploads)
 │   ├── server.js               ← Main Express entry point (morgan + helmet + cors)
 │   ├── .env                    ← Secret keys & DB URI (git-ignored)
 │   └── .env.example            ← Example environment configuration
 │
 ├── 📁 frontend/
+│   ├── 📁 public/              ← Static assets & fallback project images
 │   ├── 📁 src/
 │   │   ├── 📁 admin/
 │   │   │   ├── AdminLayout.jsx      ← Dashboard shell with sidebar navigation
@@ -248,12 +253,13 @@ MY_PORTFOLIO/
 │   │   │   └── ThemeContext.jsx     ← Dark/light theme with localStorage
 │   │   ├── 📁 portfolio/
 │   │   │   ├── 📁 components/
-│   │   │   │   ├── IntroScreen.jsx   ← Walking character preloader (CSS-animated SVG, cream bg, GSAP timeline)
-│   │   │   │   ├── Navbar.jsx        ← Sticky nav with icon tabs & active section tracking
-│   │   │   │   ├── Footer.jsx        ← Live IST clock + attribution
-│   │   │   │   ├── CustomCursor.jsx  ← Global custom cursor provider (CursorProvider)
-│   │   │   │   ├── MarqueeTicker.jsx ← Auto-scrolling text ticker
-│   │   │   │   └── ThemeToggle.jsx   ← Dark/light mode switch
+│   │   │   │   ├── IntroScreen.jsx     ← Walking character preloader (CSS-animated SVG, cream bg, GSAP timeline)
+│   │   │   │   ├── Navbar.jsx          ← Sticky nav with icon tabs & active section tracking
+│   │   │   │   ├── Footer.jsx          ← Live IST clock + attribution
+│   │   │   │   ├── CustomCursor.jsx    ← Global custom cursor provider (CursorProvider)
+│   │   │   │   ├── MarqueeTicker.jsx   ← Auto-scrolling text ticker
+│   │   │   │   ├── ThemeToggle.jsx     ← Dark/light mode switch
+│   │   │   │   └── ThreeBackground.jsx ← Global 3D instanced wave particle background
 │   │   │   ├── 📁 sections/
 │   │   │   │   ├── HeroSection.jsx      ← Full antigravity hero: AntigravityText, FloatingHeading,
 │   │   │   │   │                           MagneticBtn (idle float + magnetic pull), ParticleTrail (Canvas),
@@ -271,6 +277,8 @@ MY_PORTFOLIO/
 │   │   ├── main.jsx              ← React DOM entry point
 │   │   └── index.css             ← Tailwind directives, CSS variables & custom scrollbar
 │   │
+│   ├── .env                    ← Frontend API URL config (git-ignored)
+│   ├── .env.example            ← Example frontend environment configuration
 │   ├── index.html                ← Entry HTML with Google Fonts
 │   ├── vite.config.js            ← Vite bundler config
 │   ├── tailwind.config.js        ← Tailwind theme extension
@@ -288,7 +296,7 @@ MY_PORTFOLIO/
 
 ## 🚀 Getting Started (Local Setup)
 
-> **Prerequisites**: You need [Node.js](https://nodejs.org/) (v18+) and [MongoDB](https://www.mongodb.com/) installed and running locally (or a MongoDB Atlas URI).
+> **Prerequisites**: You need [Node.js](https://nodejs.org/) (v18+) and a [MongoDB Atlas](https://www.mongodb.com/atlas) URI (or local MongoDB). In development mode, if `MONGO_URI` still contains `<username>` or `<password>`, the backend automatically falls back to `mongodb-memory-server`.
 
 ### Step 1 — Clone the Project
 ```bash
@@ -313,9 +321,11 @@ Copy-Item .env.example .env
 
 Open `backend/.env` and configure:
 ```env
-MONGO_URI=mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/sami_portfolio
+MONGO_URI=mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/sami_portfolio?retryWrites=true&w=majority
 JWT_SECRET=<generate-a-random-64-byte-hex>
 REFRESH_SECRET=<generate-a-different-random-64-byte-hex>
+JWT_EXPIRES_IN=15m
+REFRESH_EXPIRES_IN=7d
 ADMIN_USERNAME=sami
 ADMIN_PASSWORD=your_secure_password
 CLIENT_URL=http://localhost:5173
@@ -344,7 +354,15 @@ Open a new terminal window:
 ```bash
 cd frontend
 npm install
+```
+
+Copy the example environment file (`frontend/.env` defaults to `VITE_API_BASE_URL=http://localhost:5001/api`):
+```bash
+# Linux / macOS
 cp .env.example .env
+
+# Windows (PowerShell)
+Copy-Item .env.example .env
 ```
 
 Start the frontend development server:
@@ -359,6 +377,7 @@ npm run dev
 
 | Method | Endpoint | What it does | Protected |
 |--------|----------|--------------|-----------|
+| `GET`  | `/`      | API health check | ❌ |
 | `POST` | `/api/auth/login` | Authenticate admin & generate tokens | ❌ |
 | `POST` | `/api/auth/refresh`| Rotate access token via HttpOnly cookie | ❌ |
 | `POST` | `/api/auth/logout` | Clear refresh token cookie | ❌ |
@@ -381,6 +400,7 @@ npm run dev
 | `PUT`  | `/api/timeline/:id` | Update a timeline entry | ✅ |
 | `DELETE`| `/api/timeline/:id` | Delete a timeline entry | ✅ |
 | `PATCH`| `/api/timeline/reorder` | Reorder timeline entries | ✅ |
+| `POST` | `/api/upload` | Upload image or document (up to 15MB) | ❌ |
 
 ---
 
@@ -392,7 +412,7 @@ npm run dev
 | Backend | Render / Railway | Hosts the Express.js REST API |
 | Database | MongoDB Atlas | Cloud-hosted NoSQL database |
 
-> **Note**: Set `CLIENT_URL` in your backend `.env` to your Vercel deployment URL for correct CORS configuration on production.
+> **Note**: Set `CLIENT_URL` in your backend `.env` to your Vercel deployment URL for CORS, and set `VITE_API_BASE_URL` in your Vercel frontend environment variables to your deployed backend URL (e.g., `https://your-api.onrender.com/api`).
 
 ---
 
